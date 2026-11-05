@@ -38,6 +38,8 @@ jobs:
       run: |
         export ANDROID_NDK_HOME=""
         export ANDROID_NDK_ROOT=""
+        # Разрешаем компилятору игнорировать старый синтаксис C в рецептах Kivy
+        export CFLAGS="-Wno-implicit-function-declaration -Wno-error=incompatible-pointer-types"
         yes | buildozer -v android debug
 
     - name: Upload APK Artifact
