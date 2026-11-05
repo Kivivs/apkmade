@@ -36,6 +36,8 @@ jobs:
 
     - name: Build with Buildozer
       run: |
+        export ANDROID_NDK_HOME=""
+        export ANDROID_NDK_ROOT=""
         yes | buildozer -v android debug
 
     - name: Upload APK Artifact
