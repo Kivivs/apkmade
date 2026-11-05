@@ -1,17 +1,15 @@
 import os
 import sys
+import sqlite3
+from datetime import datetime
 
-# Принудительное отключение багов графического движка Windows
 os.environ['KIVY_RTL'] = '0'
 
-import sqlite3
 from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.properties import ObjectProperty
 from kivy.uix.screenmanager import ScreenManager, Screen
 from kivy.graphics import Color, Rectangle
-
-DB_PATH = os.path.join(os.path.dirname(__file__), 'calc_history.db')
 
 
 class MenuScreen(Screen):
@@ -54,30 +52,39 @@ class HistoryScreen(Screen):
     def on_enter(self, *args):
         self.refresh_history()
 
+    def get_db_path(self):
+        return os.path.join(App.get_running_app().user_data_dir, 'calc_history.db')
+
     def refresh_history(self):
         if not self.history_list:
             return
         self.history_list.clear_widgets()
 
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, expression, result, date FROM history ORDER BY id DESC LIMIT 30")
-        rows = cursor.fetchall()
-        conn.close()
+        try:
+            conn = sqlite3.connect(self.get_db_path())
+            cursor = conn.cursor()
+            cursor.execute("SELECT id, expression, result, date FROM history ORDER BY id DESC LIMIT 30")
+            rows = cursor.fetchall()
+            conn.close()
 
-        for item_id, expr, res, date in rows:
-            clean_date = date.split(".")[0] if "." in date else date
-            text_line = f"[color=66a6ff]{clean_date}[/color]   #{item_id}\n[b]{expr}[/b] = [color=4cd964]{res}[/color]"
-            item_card = HistoryItem(text_line=text_line)
-            self.history_list.add_widget(item_card)
+            for item_id, expr, res, date in rows:
+                clean_date = date.split(".") if "." in date else date
+                text_line = f"[color=66a6ff]{clean_date}[/color]   #{item_id}\n[b]{expr}[/b] = [color=4cd964]{res}[/color]"
+                item_card = HistoryItem(text_line=text_line)
+                self.history_list.add_widget(item_card)
+        except Exception:
+            pass
 
     def clear_history_db(self):
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("DELETE FROM history")
-        conn.commit()
-        conn.close()
-        self.refresh_history()
+        try:
+            conn = sqlite3.connect(self.get_db_path())
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM history")
+            conn.commit()
+            conn.close()
+            self.refresh_history()
+        except Exception:
+            pass
 
 
 class CalcScreen(Screen):
@@ -91,8 +98,11 @@ class CalculatorLayout(BoxLayout):
         super().__init__(**kwargs)
         self.init_db()
 
+    def get_db_path(self):
+        return os.path.join(App.get_running_app().user_data_dir, 'calc_history.db')
+
     def init_db(self):
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(self.get_db_path())
         cursor = conn.cursor()
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS history (
@@ -106,9 +116,10 @@ class CalculatorLayout(BoxLayout):
         conn.close()
 
     def save_calculation(self, expr, res):
-        conn = sqlite3.connect(DB_PATH)
+        conn = sqlite3.connect(self.get_db_path())
         cursor = conn.cursor()
-        cursor.execute("INSERT INTO history (expression, result) VALUES (?, ?)", (expr, res))
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        cursor.execute("INSERT INTO history (expression, result, date) VALUES (?, ?, ?)", (expr, res, now_str))
         conn.commit()
         conn.close()
 
@@ -117,16 +128,25 @@ class CalculatorLayout(BoxLayout):
             return
         current_text = self.display.text
 
+        if current_text == 'Error':
+            if button_text == 'C':
+                self.display.text = '0'
+            elif button_text in ('+', '-', '*', '/', '.'):
+                self.display.text = '0' + button_text
+            else:
+                self.display.text = button_text
+            return
+
         if button_text == 'C':
             self.display.text = '0'
+            
         elif button_text == 'DEL':
-            if current_text not in ('0', 'Error') and len(current_text) > 1:
+            if current_text != '0' and len(current_text) > 1:
                 self.display.text = current_text[:-1]
             else:
                 self.display.text = '0'
+                
         elif button_text == '=':
-            if current_text == 'Error':
-                return
             try:
                 expr = current_text
                 res = str(eval(expr))
@@ -136,8 +156,9 @@ class CalculatorLayout(BoxLayout):
                 self.save_calculation(expr, res)
             except Exception:
                 self.display.text = 'Error'
+                
         else:
-            if current_text in ('0', 'Error'):
+            if current_text == '0':
                 if button_text in ('+', '-', '*', '/', '.'):
                     self.display.text = '0' + button_text
                 else:
@@ -153,12 +174,9 @@ class CalculatorApp(App):
     def build(self):
         self.title = "Calculator"
         from kivy.lang import Builder
+        
         if not Builder.files:
-            if hasattr(sys, '_MEIPASS'):
-                kv_path = os.path.join(sys._MEIPASS, 'calculator.kv')
-            else:
-                kv_path = 'calculator.kv'
-            Builder.load_file(kv_path)
+            Builder.load_file('calculator.kv')
 
         sm = ScreenManager()
         sm.add_widget(MenuScreen(name='menu'))
