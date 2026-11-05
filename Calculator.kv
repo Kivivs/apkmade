@@ -1,0 +1,254 @@
+<MenuScreen>:
+    canvas.before:
+        Color:
+            rgba: 0.1, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 50
+        spacing: 20
+        size_hint: None, None
+        size: 300, 400
+        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
+        Label:
+            text: 'КАЛЬКУЛЯТОР'
+            font_size: 32
+            bold: True
+            color: 0.2, 0.6, 1, 1
+
+        Button:
+            text: 'Считать'
+            font_size: 20
+            on_release: root.manager.current = 'calc'
+
+        Button:
+            text: 'История'
+            font_size: 20
+            on_release: root.manager.current = 'history'
+
+        Button:
+            text: 'Выход'
+            font_size: 20
+            on_release: app.stop()
+
+<HistoryScreen>:
+    history_list: history_list
+    canvas.before:
+        Color:
+            rgba: 0.1, 0.1, 0.1, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 20
+        spacing: 15
+
+        Label:
+            text: 'ИСТОРИЯ ВЫЧИСЛЕНИЙ'
+            font_size: 24
+            bold: True
+            size_hint_y: None
+            height: 50
+
+        ScrollView:
+            do_scroll_x: False
+            do_scroll_y: True
+            BoxLayout:
+                id: history_list
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 15
+
+        Button:
+            text: 'Назад в меню'
+            font_size: 20
+            size_hint_y: None
+            height: 50
+            on_release: root.manager.current = 'menu'
+
+<CalcScreen>:
+    calc_layout: calc_layout
+    CalculatorLayout:
+        id: calc_layout
+        size: root.size
+        pos: root.pos
+
+<CalculatorLayout>:
+    display: display
+    orientation: 'vertical'
+    padding: 0
+    spacing: 0
+
+    BoxLayout:
+        orientation: 'horizontal'
+        size_hint_y: None
+        height: 40
+        canvas.before:
+            Color:
+                rgba: 0.15, 0.15, 0.15, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        Button:
+            text: 'В меню'
+            size_hint_x: None
+            width: 100
+            on_release: app.root.current = 'menu'
+        Widget:
+            size_hint_x: 1
+
+    TextInput:
+        id: display
+        text: '0'
+        font_size: 48
+        halign: 'right'
+        readonly: True
+        size_hint_y: 1
+        background_color: 0, 0, 0, 1
+        foreground_color: 1, 1, 1, 1
+        padding_x: [20, 20]
+        multiline: False
+
+    GridLayout:
+        cols: 4
+        rows: 4
+        size_hint_y: 4
+        padding: 0
+        spacing: 0
+        Button:
+            text: '7'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '8'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '9'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '+'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '4'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '5'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '6'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '-'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '1'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '2'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '3'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '*'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: 'C'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '0'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: 'DEL'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '/'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
+
+    BoxLayout:
+        size_hint_y: 1
+        Button:
+            text: '='
+            background_color: 0.5, 0.5, 0.5, 1
+            color: 0, 0, 0, 1
+            font_size: 24
+            size_hint_x: 3
+            size_hint_y: 1
+            on_press: root.on_button_press(self.text)
+        Button:
+            text: '.'
+            background_color: 0.3, 0.3, 0.3, 1
+            color: 1, 1, 1, 1
+            font_size: 24
+            size_hint: 1, 1
+            on_press: root.on_button_press(self.text)
