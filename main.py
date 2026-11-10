@@ -173,11 +173,6 @@ class CalculatorLayout(BoxLayout):
 class CalculatorApp(App):
     def build(self):
         self.title = "Calculator"
-        from kivy.lang import Builder
-        
-        if not Builder.files:
-            Builder.load_file('calculator.kv')
-
         sm = ScreenManager()
         sm.add_widget(MenuScreen(name='menu'))
         sm.add_widget(CalcScreen(name='calc'))
