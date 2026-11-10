@@ -14,7 +14,7 @@ android.allow_backup = True
 android.api = 33
 android.minapi = 24
 android.ndk = 25b
-android.ndk_api = 21
+android.ndk_api = 24
 android.skip_ant = 1
 
 [buildozer]
